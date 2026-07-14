@@ -1,0 +1,43 @@
+services:
+  app:
+    build:
+      context: ./src
+      dockerfile: Dockerfile
+    container_name: hola_mundo_app
+    restart: on-failure
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: app_user
+      DB_PASSWORD: app_password
+      DB_NAME: hola_mundo_db
+    depends_on:
+      - db
+    networks:
+      - hola_mundo_net
+
+  db:
+    image: mysql:8.0
+    container_name: hola_mundo_db
+    restart: on-failure
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: hola_mundo_db
+      MYSQL_USER: app_user
+      MYSQL_PASSWORD: app_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - hola_mundo_net
+
+volumes:
+  db_data:
+
+networks:
+  hola_mundo_net:
+    driver: bridge
